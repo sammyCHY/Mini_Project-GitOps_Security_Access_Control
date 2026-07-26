@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ArgoCD
+metadata:
+  name: argocd
+spec:
+  server:
+    route:
+      hosts:
+        - argocd.example.com
+    tls:
+      insecureEdgeTerminationPolicy: Redirect
+  dex:
+    config:
+      connectors:
+        - type: "oidc"
+          id: "oauth"
+          name: "OAuth"
+          config:
+            issuer: "https://accounts.google.com"
+            clientID: "395337447529-iuuqd3ta2fqrvvjsr8p1g2ask2b1gak9.apps.googleusercontent.com"
+            clientSecret: "GOCSPX-"
+            redirectURI: "https://argocd.example.com/auth/callback"

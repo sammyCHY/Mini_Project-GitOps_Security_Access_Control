@@ -20,15 +20,40 @@
 
  - Viewer Role: Viewers usually have read-only access, allowing them to observe the state of applications and configurations without making any changes.
 
+***********************************************************
+### The project prerequisite
 
+- A cluster must be deployed
 
+```
+eksctl create cluster \
+  --name argocd-cluster \
+  --region us-east-1 \
+  --version 1.34 \
+  --nodes 2 \
+  --node-type t3.medium \
+  --managed
+```
 
+![The Image shows the deployment of eks-cluster](image/eksctl-create-cluster.png)
 
+I have to create a namespace `argocd`
 
+![The Image shows the creation of argocd namespace](image/kubectl-get-ns-argocd.png)
 
+- ArgoCD deployed and running.
 
+The Command below can be used to deploy argocd in eks-cluster after creating a cluster namespace `argocd`.
 
+```
+kubectl apply --server-side \
+-n argocd \
+-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml 
+```
 
+![The Image here shows the deployment of argocd in eks-cluster](image/kubectl-get-pod-ns-argocd.png)
+
+********************************************************
 
  2. Create RBAC Configuration:
 
@@ -76,6 +101,8 @@ kubectl apply -f argocd-rbac.yaml
 
 - `-f argocd-rbac.yaml`: Specifies the file containing the RBAC configuration.
 
+![The Image shows the application of argocd rbac in kubernetes](image/argocd-rbac-applied.png)
+
 
 This command informs Kubernetes to create the specified `RoleBinding` based on the configuration defined in `argocd-rbac.yaml`.
 
@@ -86,6 +113,8 @@ This command informs Kubernetes to create the specified `RoleBinding` based on t
 ```
 kubectl get rolebinding -n argocd
 ```
+
+![The Image shows the resources rolebinding in argocd ns](image/rolebinding-argocd-deployment.png)
 
 Explanation:
 
@@ -131,6 +160,82 @@ spec:
             clientSecret: "<YOUR_GOOGLE_CLIENT_SECRET>"
             redirectURI: "https://argocd.example.com/auth/callback"
 ```
+
+
+I will write extensively and showcase the process to create OAuth then, create ClientID and Client-Secret in the google cloud.
+
+### Follow the step below to create it.
+
+Step 1: Go to Google Cloud Console
+
+Open:
+
+[Click here to access the google cloud](https://console.cloud.google.com/()
+
+Sign in with your Google account.
+ 
+If you already have a project, you can use it.
+
+Otherwise:
+
+- Click the Project drop-down at the top.
+- Click New Project.
+- Enter a project name, for example:
+- ArgoCD-OAuth
+- Click Create.
+- Wait for the project to be created.
+- Select the new project.
+
+Step 2: Click "OAuth consent screen"
+
+Select OAuth consent screen.
+
+If this is the first time you're configuring OAuth for the project, Google will guide you through creating the consent screen.
+
+Step 3: Choose the User Type
+
+You'll be asked to choose:
+
+External ✅ (recommended for personal projects, tutorials, and testing)
+Internal (only available if you're using a Google Workspace organization)
+
+Since you're using this for your own ArgoCD project, choose:
+
+External
+
+Then click Create or Get Started (depending on the interface you see).
+
+If you don't see "OAuth consent screen"
+
+Google has updated the interface for some accounts. In that case:
+
+Click APIs & Services.
+Click Credentials.
+Click + CREATE CREDENTIALS.
+Choose OAuth client ID.
+
+If the consent screen hasn't been configured yet, Google will automatically redirect you to set it up before letting you create the OAuth Client ID.
+
+
+### After the processes above.
+
+One more important thing about your lesson
+
+Your course says:
+
+Create argocd-oauth.yaml and apply it.
+
+Because you're using the standard ArgoCD installation, you've already achieved the same goal by editing argocd-cm and argocd-secret.
+
+So even though your steps differ slightly from the lesson, you are implementing the OAuth configuration in the correct way for your installation.
+
+![The Image here are for the configuration procedure to actualize the configuration ](image/configmap-argocd-edited.png)
+
+![The Image here are for the configuration procedure to actualize the configuration ](image/secret-patched.png)
+
+![The Image here are for the configuration procedure to actualize the configuration ](image/rollout-restarting-server.png)
+
+![The Image here are for the configuration procedure to actualize the configuration ](image/pods-running.png)
 
 **Explanation:**
 
@@ -188,6 +293,13 @@ SSO Overview:
 
 Single Sign-On (SSO) allows users to log in once and access multiple application without re-authenticating. In ArgoCD, SSO can be configured to integrate with an SSO provider, enhancing user experience and security.
 
+Login into the argocd but first decode the login secret with this command.
+
+```
+$ kubectl -n argocd get secret argocd-initial-admin-secret \
+-o jsonpath="{.data.password}" | base64 --decode
+GAdPf-zzjMvrTltt
+```
 
 **Configuring SSO with Preferred Provider:**
 
