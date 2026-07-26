@@ -170,7 +170,7 @@ Step 1: Go to Google Cloud Console
 
 Open:
 
-[Click here to access the google cloud](https://console.cloud.google.com/()
+[Click here to access the google cloud](https://console.cloud.google.com/)
 
 Sign in with your Google account.
  
